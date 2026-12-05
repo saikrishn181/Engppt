@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Paralympic Games — Animated Presentation</title>
+
+  <!-- Typography: Exclusively Georgia, Lato, and Verdana -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Georgia', 'serif'],
+            sans: ['"Lato"', 'sans-serif'],
+            verdana: ['Verdana', 'sans-serif'],
+          },
+          colors: {
+            paper: '#F7F3EC',     /* Solid uniform background across all slides */
+            linen: '#EFE9DF',     /* Warm archival mat for photo frames & chart tracks */
+            ink: '#1A202C',       /* Crisp charcoal body text */
+            muted: '#4A5568',     /* Secondary editorial slate text */
+            navy: '#1B365D',      /* Oxford Navy — primary academic authority */
+            slateblue: '#365B8C', /* Supporting academic blue */
+            gold: '#B47B2B',      /* Antique Gold — 1st place / primary accent */
+            silver: '#8E9BAE',    /* Medal Silver — 2nd place segment */
+            bronze: '#A66846',    /* Medal Bronze — 3rd place segment */
+            sage: '#2A6B57',      /* Muted Forest Sage — secondary accent */
+            rule: '#E2D9CC',      /* Soft warm hairline divider */
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =========================================================================
+       1. BASE STAGE, SOLID BACKGROUND & POWERPOINT SLIDE TRANSITIONS
+       ========================================================================= */
+    :root {
+      --ppt-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --ppt-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ppt-wipe: cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #F7F3EC;
+      background-image: none;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    #presentation-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: #F7F3EC;
+      background-image: none;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #F7F3EC;
+      background-image: none;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      overflow-y: auto;
+      overflow-x: hidden;
+      z-index: 1;
+    }
+
+    .slide.is-active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      z-index: 3;
+    }
+
+    .slide.is-leaving {
+      visibility: visible;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* PowerPoint Push + Subtle Scale Slide Transitions */
+    .slide.enter-next {
+      animation: pptPushEnterNext 0.62s var(--ppt-ease) forwards;
+    }
+    .slide.leave-next {
+      animation: pptPushLeaveNext 0.62s var(--ppt-ease) forwards;
+    }
+    .slide.enter-prev {
+      animation: pptPushEnterPrev 0.62s var(--ppt-ease) forwards;
+    }
+    .slide.leave-prev {
+      animation: pptPushLeavePrev 0.62s var(--ppt-ease) forwards;
+    }
+
+    @keyframes pptPushEnterNext {
+      from { opacity: 0; transform: translateX(72px) scale(0.97); }
+      to   { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes pptPushLeaveNext {
+      from { opacity: 1; transform: translateX(0) scale(1); }
+      to   { opacity: 0; transform: translateX(-72px) scale(0.97); }
+    }
+    @keyframes pptPushEnterPrev {
+      from { opacity: 0; transform: translateX(-72px) scale(0.97); }
+      to   { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes pptPushLeavePrev {
+      from { opacity: 1; transform: translateX(0) scale(1); }
+      to   { opacity: 0; transform: translateX(72px) scale(0.97); }
+    }
+
+    /* PowerPoint Morph Transition (Slides 5->6 and 7->8) */
+    .slide.morph-enter {
+      animation: pptMorphEnter 0.60s var(--ppt-ease) forwards;
+    }
+    .slide.morph-leave {
+      animation: pptMorphLeave 0.60s var(--ppt-ease) forwards;
+    }
+    @keyframes pptMorphEnter {
+      from { opacity: 0; transform: scale(0.985); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    @keyframes pptMorphLeave {
+      from { opacity: 1; transform: scale(1); }
+      to   { opacity: 0; transform: scale(1.015); }
+    }
+
+    /* =========================================================================
+       2. DISTINCT POWERPOINT OBJECT ANIMATIONS (Automatic Sequence on Enter)
+       ========================================================================= */
+
+    /* Float In (Upward Glide) */
+    .ppt-float {
+      opacity: 0;
+      transform: translateY(34px);
+    }
+    .slide.is-active .ppt-float {
+      animation: pptFloatIn 0.68s var(--ppt-ease) var(--d, 0s) forwards;
+    }
+    @keyframes pptFloatIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Fly In From Left */
+    .ppt-fly-left {
+      opacity: 0;
+      transform: translateX(-46px);
+    }
+    .slide.is-active .ppt-fly-left {
+      animation: pptFlySide 0.68s var(--ppt-ease) var(--d, 0s) forwards;
+    }
+
+    /* Fly In From Right */
+    .ppt-fly-right {
+      opacity: 0;
+      transform: translateX(46px);
+    }
+    .slide.is-active .ppt-fly-right {
+      animation: pptFlySide 0.68s var(--ppt-ease) var(--d, 0s) forwards;
+    }
+
+    @keyframes pptFlySide {
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Photo Curtain + Gentle Zoom Settle */
+    .ppt-photo-reveal {
+      opacity: 0;
+      transform: scale(0.92) translateY(22px);
+    }
+    .slide.is-active .ppt-photo-reveal {
+      animation: pptPhotoReveal 0.82s var(--ppt-ease) var(--d, 0.12s) forwards;
+    }
+    @keyframes pptPhotoReveal {
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .ppt-photo-reveal img {
+      transform: scale(1.08);
+    }
+    .slide.is-active .ppt-photo-reveal img {
+      animation: pptPhotoSettle 1.15s var(--ppt-ease) var(--d, 0.12s) forwards;
+    }
+    @keyframes pptPhotoSettle {
+      to { transform: scale(1); }
+    }
+
+    /* Spring Zoom Pop (Milestones, Big Numbers, Icons) */
+    .ppt-zoom {
+      opacity: 0;
+      transform: scale(0.55);
+      transform-origin: center;
+      transform-box: fill-box;
+    }
+    .slide.is-active .ppt-zoom {
+      animation: pptZoomIn 0.62s var(--ppt-spring) var(--d, 0s) forwards;
+    }
+    @keyframes pptZoomIn {
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Horizontal Wipe (Medal Bars, Dividers, Highlights) */
+    .ppt-wipe-x {
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+    .slide.is-active .ppt-wipe-x {
+      animation: pptWipeX 0.85s var(--ppt-wipe) var(--d, 0s) forwards;
+    }
+    @keyframes pptWipeX {
+      to { transform: scaleX(1); }
+    }
+
+    /* Vertical Wipe (Accent Strips & Center Dividers) */
+    .ppt-wipe-y {
+      transform-origin: top center;
+      transform: scaleY(0);
+    }
+    .slide.is-active .ppt-wipe-y {
+      animation: pptWipeY 0.78s var(--ppt-wipe) var(--d, 0s) forwards;
+    }
+    @keyframes pptWipeY {
+      to { transform: scaleY(1); }
+    }
+
+    /* SVG Timeline Stroke Draw */
+    .ppt-svg-wipe {
+      stroke-dasharray: var(--len, 1100);
+      stroke-dashoffset: var(--len, 1100);
+    }
+    .slide.is-active .ppt-svg-wipe {
+      animation: pptSvgWipe 1.15s var(--ppt-wipe) var(--d, 0.2s) forwards;
+    }
+    @keyframes pptSvgWipe {
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* Archival Sepia-to-Color Crossfade on Slide 3 */
+    .archival-sepia-layer {
+      opacity: 1;
+      filter: sepia(0.85) contrast(1.05) brightness(0.95);
+    }
+    .slide.is-active .archival-sepia-layer {
+      animation: sepiaFadeOut 1.6s ease 0.5s forwards;
+    }
+    @keyframes sepiaFadeOut {
+      0% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    /* Presenter Name Highlight Bar & Underline (Slide 10) */
+    .presenter-name {
+      position: relative;
+      display: inline-block;
+      padding: 0.06em 0.16em;
+      isolation: isolate;
+      z-index: 1;
+    }
+    .presenter-highlight-bg {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0.1em;
+      height: 0.36em;
+      background: rgba(180, 123, 43, 0.24);
+      border-radius: 3px;
+      z-index: -1;
+    }
+    .presenter-underline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background-color: #1B365D;
+      border-radius: 999px;
+    }
+
+    /* Slide 1 Hero Word-by-Word Stagger & Two-Stage Photo Curtain Wipe */
+    .hero-word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    .slide.is-active .hero-word {
+      animation: pptFloatIn 0.64s var(--ppt-ease) var(--d, 0.3s) forwards;
+    }
+
+    .ppt-curtain-up {
+      clip-path: inset(100% 0 0 0 round 0.5rem);
+      opacity: 0.2;
+    }
+    .slide.is-active .ppt-curtain-up {
+      animation: pptCurtainUp 0.85s var(--ppt-wipe) var(--d, 0.55s) forwards;
+    }
+    @keyframes pptCurtainUp {
+      from {
+        clip-path: inset(100% 0 0 0 round 0.5rem);
+        opacity: 0.2;
+      }
+      to {
+        clip-path: inset(0 0 0 0 round 0.5rem);
+        opacity: 1;
+      }
+    }
+
+    /* Discreet Corner Navigation Pill */
+    .discreet-controls {
+      opacity: 0.45;
+      transition: opacity 0.25s ease;
+    }
+    .discreet-controls:hover,
+    .discreet-controls:focus-within {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="font-sans bg-paper text-ink select-none">
+
+  <!-- =========================================================================
+       CLEAN SOLID-BACKGROUND PRESENTATION STAGE
+       Single click / tap -> Advance immediately to next slide
+       Double click / tap -> Replay current slide from the start
+       ========================================================================= -->
+  <main id="presentation-stage" aria-label="The Paralympic Games Presentation">
+
+    <!-- =======================================================================
+         SLIDE 1: INTRODUCTION
+         ======================================================================= -->
+    <section class="slide items-center justify-center px-6 py-10 sm:px-12 lg:px-20" data-title="Introduction">
+      <div class="w-full max-w-6xl mx-auto flex flex-col lg:flex-row items-center gap-10 lg:gap-16">
+        <div class="flex-1 flex flex-col justify-center w-full">
+          <!-- Word-by-Word Title Entrance -->
+          <h1 class="font-serif text-4xl sm:text-6xl lg:text-[4.45rem] font-bold text-ink leading-[1.12] mb-6">
+            <span class="hero-word" style="--d: 0.24s;">The</span>
+            <span class="hero-word" style="--d: 0.40s;">Paralympic</span>
+            <span class="hero-word text-navy" style="--d: 0.56s;">Games</span>
+          </h1>
+
+          <!-- Subtitle Glide In -->
+          <p class="ppt-fly-left text-base sm:text-lg lg:text-xl text-muted max-w-lg leading-relaxed" style="--d: 0.74s;">
+            A global sporting movement celebrating athletic excellence, human resilience, and champions who redefined what is possible.
+          </p>
+        </div>
+
+        <!-- Two-Stage Frame Reveal + Inner Photo Wipe -->
+        <div class="w-full lg:w-[46%] flex flex-col">
+          <div class="ppt-photo-reveal w-full h-64 sm:h-80 lg:h-[430px] bg-linen rounded-xl p-3 sm:p-3.5 flex items-center justify-center border border-rule overflow-hidden" style="--d: 0.32s;">
+            <div class="ppt-curtain-up w-full h-full rounded-lg overflow-hidden" style="--d: 0.52s;">
+              <img
+                src="https://www.paralympic.org/sites/default/files/styles/large_original/public/2024-09/GettyImages-2170563697.jpg?itok=pvC_SJrH"
+                alt="Paralympic track athletes racing on running blades in a stadium"
+                class="w-full h-full object-cover rounded-lg"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x600/EFE9DF/1B365D?text=The+Paralympic+Games';"
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SLIDE 2: HISTORY OF THE PARALYMPICS
+         ======================================================================= -->
+    <section class="slide items-center justify-center px-6 py-10 sm:px-12 lg:px-20" data-title="History of the Paralympics">
+      <div class="w-full max-w-6xl mx-auto flex flex-col justify-center">
+        <div class="mb-8 lg:mb-12">
+          <h2 class="ppt-float font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-navy leading-tight" style="--d: 0.06s;">
+            History of the Paralympics
+          </h2>
+          <p class="ppt-float text-base sm:text-lg text-muted mt-3 max-w-2xl" style="--d: 0.18s;">
+            How a post-war rehabilitation competition in England evolved into one of the world's largest international sporting spectacles.
+          </p>
+        </div>
+
+        <div class="hidden md:block w-full mb-8">
+          <svg viewBox="0 0 1120 40" class="w-full h-10 overflow-visible" fill="none">
+            <line x1="20" y1="20" x2="1100" y2="20" stroke="#DDD8CE" stroke-width="3" stroke-linecap="round"></line>
+            <line class="ppt-svg-wipe" style="--len: 1090; --d: 0.24s;" x1="20" y1="20" x2="1100" y2="20" stroke="#1B365D" stroke-width="3" stroke-linecap="round"></line>
+
+            <circle class="ppt-zoom" style="--d: 0.30s;" cx="95" cy="20" r="10" fill="#1B365D" stroke="#F7F3EC" stroke-width="3"></circle>
+            <circle class="ppt-zoom" style="--d: 0.52s;" cx="395" cy="20" r="10" fill="#B47B2B" stroke="#F7F3EC" stroke-width="3"></circle>
+            <circle class="ppt-zoom" style="--d: 0.74s;" cx="695" cy="20" r="10" fill="#1B365D" stroke="#F7F3EC" stroke-width="3"></circle>
+            <circle class="ppt-zoom" style="--d: 0.96s;" cx="995" cy="20" r="10" fill="#B47B2B" stroke="#F7F3EC" stroke-width="3"></circle>
+          </svg>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 lg:gap-8">
+          <div class="ppt-float border-l-2 md:border-l-0 border-navy pl-4 md:pl-0" style="--d: 0.34s;">
+            <p class="font-serif text-3xl lg:text-4xl font-bold text-navy mb-2">1948</p>
+            <h3 class="font-verdana text-base lg:text-lg font-bold text-ink mb-2">Stoke Mandeville</h3>
+            <p class="text-base text-muted leading-relaxed">
+              Sir Ludwig Guttmann organized sports competitions for spinal-injured British war veterans in England.
+            </p>
+          </div>
+
+          <div class="ppt-float border-l-2 md:border-l-0 border-gold pl-4 md:pl-0" style="--d: 0.56s;">
+            <p class="font-serif text-3xl lg:text-4xl font-bold text-gold mb-2">1960</p>
+            <h3 class="font-verdana text-base lg:text-lg font-bold text-ink mb-2">Rome Debut</h3>
+            <p class="text-base text-muted leading-relaxed">
+              The first official Summer Paralympic Games were staged in Rome with 400 athletes from 23 nations.
+            </p>
+          </div>
+
+          <div class="ppt-float border-l-2 md:border-l-0 border-navy pl-4 md:pl-0" style="--d: 0.78s;">
+            <p class="font-serif text-3xl lg:text-4xl font-bold text-navy mb-2">1976</p>
+            <h3 class="font-verdana text-base lg:text-lg font-bold text-ink mb-2">Winter Expansion</h3>
+            <p class="text-base text-muted leading-relaxed">
+              The movement expanded and split into distinct Summer and Winter Games, debuting in Sweden.
+            </p>
+          </div>
+
+          <div class="ppt-float border-l-2 md:border-l-0 border-gold pl-4 md:pl-0" style="--d: 1.00s;">
+            <p class="font-serif text-3xl lg:text-4xl font-bold text-gold mb-2">2024</p>
+            <h3 class="font-verdana text-base lg:text-lg font-bold text-ink mb-2">Global Movement</h3>
+            <p class="text-base text-muted leading-relaxed">
+              Over 4,400 elite para-athletes from 169 delegations competed before millions worldwide in Paris.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SLIDE 3: ORIGIN OF THE PARALYMPICS
+         ======================================================================= -->
+    <section class="slide items-center justify-center px-6 py-10 sm:px-12 lg:px-20" data-title="Origin of the Paralympics">
+      <div class="w-full max-w-6xl mx-auto flex flex-col justify-center">
+        <div class="mb-7 lg:mb-10">
+          <h2 class="ppt-float font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-navy leading-tight" style="--d: 0.06s;">
+            Origin of the Paralympics
+          </h2>
+        </div>
+
+        <div class="flex flex-col lg:flex-row items-center gap-8 lg:gap-14">
+          <div class="w-full lg:w-[45%] flex flex-col">
+            <div class="ppt-photo-reveal w-full h-64 sm:h-80 lg:h-[400px] bg-linen rounded-xl p-3 sm:p-4 border border-rule" style="--d: 0.14s;">
+              <div class="relative w-full h-full rounded-lg border border-navy/20 p-1.5 bg-paper overflow-hidden">
+                <div class="relative w-full h-full rounded overflow-hidden bg-linen flex items-center justify-center">
+                  <img
+                    src="https://lh3.googleusercontent.com/ci/AL18g_Q0Ownli816BL0-AW4js0YPhGxWwevcK3CYwQocdnAGlK-stgxjNP96OYRDh9Jkus_JomZ01izV=s1200"
+                    alt="Archival photograph of the Stoke Mandeville wheelchair archery games"
+                    class="w-full h-full object-contain rounded"
+                    onerror="this.onerror=null;this.src='https://placehold.co/800x600/EFE9DF/1B365D?text=Stoke+Mandeville+1948';"
+                  >
+                  <img
+                    src="https://lh3.googleusercontent.com/ci/AL18g_Q0Ownli816BL0-AW4js0YPhGxWwevcK3CYwQocdnAGlK-stgxjNP96OYRDh9Jkus_JomZ01izV=s1200"
+                    alt=""
+                    aria-hidden="true"
+                    class="archival-sepia-layer absolute inset-0 w-full h-full object-contain rounded pointer-events-none"
+                    onerror="this.style.display='none';"
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="w-full lg:w-[55%] relative pl-6 sm:pl-7">
+            <div class="ppt-wipe-y absolute left-0 top-2 bottom-2 w-[2.5px] bg-navy/35 rounded-full" style="--d: 0.18s;"></div>
+
+            <div class="flex flex-col justify-center space-y-6 lg:space-y-7">
+              <div class="ppt-fly-right relative" style="--d: 0.24s;">
+                <span class="ppt-zoom absolute -left-[30px] sm:-left-[34px] top-2 w-3 h-3 rounded-full bg-navy ring-4 ring-paper" style="--d: 0.24s;"></span>
+                <p class="text-base sm:text-lg lg:text-[1.18rem] text-ink leading-relaxed">
+                  <strong class="text-navy">1948 England:</strong> Sir Ludwig Guttmann organized the sports competition for war veterans with spinal cord-related injuries in England.
+                </p>
+              </div>
+
+              <div class="ppt-fly-right relative" style="--d: 0.42s;">
+                <span class="ppt-zoom absolute -left-[30px] sm:-left-[34px] top-2 w-3 h-3 rounded-full bg-slateblue ring-4 ring-paper" style="--d: 0.42s;"></span>
+                <p class="text-base sm:text-lg lg:text-[1.18rem] text-ink leading-relaxed">
+                  <strong class="text-slateblue">Stoke Mandeville Games:</strong> Served as the Olympic-style Games for differently abled athletes, turning rehabilitation into competitive sport.
+                </p>
+              </div>
+
+              <div class="ppt-fly-right relative" style="--d: 0.60s;">
+                <span class="ppt-zoom absolute -left-[30px] sm:-left-[34px] top-2 w-3 h-3 rounded-full bg-gold ring-4 ring-paper" style="--d: 0.60s;"></span>
+                <p class="text-base sm:text-lg lg:text-[1.18rem] text-ink leading-relaxed">
+                  <strong class="text-gold">Rome 1960:</strong> Organized for the first time in Rome in 1960, welcoming athletes from around the world on an international stage.
+                </p>
+              </div>
+
+              <div class="ppt-fly-right relative" style="--d: 0.78s;">
+                <span class="ppt-zoom absolute -left-[30px] sm:-left-[34px] top-2 w-3 h-3 rounded-full bg-sage ring-4 ring-paper" style="--d: 0.78s;"></span>
+                <p class="text-base sm:text-lg lg:text-[1.18rem] text-ink leading-relaxed">
+                  <strong class="text-sage">Summer &amp; Winter Split:</strong> Since the Games evolved beyond post-war recovery, the Paralympics are split into Winter Games and Summer Games.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SLIDE 4: INDIA'S PARALYMPIC ACHIEVEMENTS
+         ======================================================================= -->
+    <section class="slide items-center justify-center px-6 py-10 sm:px-12 lg:px-20" data-title="India's Paralympic Achievements">
+      <div class="w-full max-w-6xl mx-auto flex flex-col justify-center">
+        <div class="mb-7 lg:mb-9">
+          <h2 class="ppt-float font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-navy leading-tight" style="--d: 0.06s;">
+            India's Paralympic Achievements
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pb-7 mb-8 border-b border-rule">
+          <div class="ppt-zoom" style="--d: 0.16s;">
+            <p class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-navy leading-none mb-2">
+              <span class="count-num" data-target="60" data-start="0">60</span>
+            </p>
+            <p class="text-base sm:text-lg text-muted font-medium">All-Time Indian Medals</p>
+          </div>
+
+          <div class="ppt-zoom" style="--d: 0.28s;">
+            <p class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-slateblue leading-none mb-2">
+              <span class="count-num" data-target="1972" data-start="1948">1972</span>
+            </p>
+            <p class="text-base sm:text-lg text-muted font-medium">First Gold by Murlikant Petkar</p>
+          </div>
+
+          <div class="ppt-zoom" style="--d: 0.40s;">
+            <p class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-gold leading-none mb-2">
+              <span class="count-num" data-target="18" data-start="0" data-suffix="th">18th</span>
+            </p>
+            <p class="text-base sm:text-lg text-muted font-medium">Best-Ever Rank at Paris 2024</p>
+          </div>
+        </div>
+
+        <div class="flex flex-col space-y-5 lg:space-y-6">
+          <div class="ppt-fly-left flex items-center gap-4 sm:gap-6" style="--d: 0.46s;">
+            <span class="font-verdana w-28 sm:w-32 text-sm sm:text-base font-bold text-ink shrink-0">Rio 2016</span>
+            <div class="flex-1 h-10 sm:h-12 bg-linen rounded-lg overflow-hidden border border-rule/80 flex">
+              <div class="ppt-wipe-x h-full bg-gold" style="width: 7%; --d: 0.56s;"></div>
+              <div class="ppt-wipe-x h-full bg-silver" style="width: 3.5%; --d: 0.72s;"></div>
+              <div class="ppt-wipe-x h-full bg-bronze rounded-r-lg" style="width: 3.5%; --d: 0.88s;"></div>
+            </div>
+            <div class="w-28 sm:w-36 text-right shrink-0">
+              <span class="font-serif text-xl sm:text-2xl font-bold text-ink">
+                <span class="count-num" data-target="4" data-start="0" data-suffix=" Medals">4 Medals</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="ppt-fly-left flex items-center gap-4 sm:gap-6" style="--d: 0.62s;">
+            <span class="font-verdana w-28 sm:w-32 text-sm sm:text-base font-bold text-ink shrink-0">Tokyo 2020</span>
+            <div class="flex-1 h-10 sm:h-12 bg-linen rounded-lg overflow-hidden border border-rule/80 flex">
+              <div class="ppt-wipe-x h-full bg-gold" style="width: 17.5%; --d: 0.72s;"></div>
+              <div class="ppt-wipe-x h-full bg-silver" style="width: 27.5%; --d: 0.88s;"></div>
+              <div class="ppt-wipe-x h-full bg-bronze rounded-r-lg" style="width: 21%; --d: 1.04s;"></div>
+            </div>
+            <div class="w-28 sm:w-36 text-right shrink-0">
+              <span class="font-serif text-xl sm:text-2xl font-bold text-navy">
+                <span class="count-num" data-target="19" data-start="0" data-suffix=" Medals">19 Medals</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="ppt-fly-left flex items-center gap-4 sm:gap-6" style="--d: 0.78s;">
+            <span class="font-verdana w-28 sm:w-32 text-sm sm:text-base font-bold text-ink shrink-0">Paris 2024</span>
+            <div class="flex-1 h-10 sm:h-12 bg-linen rounded-lg overflow-hidden border border-rule/80 flex">
+              <div class="ppt-wipe-x h-full bg-gold" style="width: 24%; --d: 0.88s;"></div>
+              <div class="ppt-wipe-x h-full bg-silver" style="width: 31%; --d: 1.04s;"></div>
+              <div class="ppt-wipe-x h-full bg-bronze rounded-r-lg" style="width: 45%; --d: 1.20s;"></div>
+            </div>
+            <div class="w-28 sm:w-36 text-right shrink-0">
+              <span class="font-serif text-xl sm:text-2xl font-bold text-gold">
+                <span class="count-num" data-target="29" data-start="0" data-suffix=" Medals">29 Medals</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- =======================================================================
+         SLIDE 5: SUMIT ANTIL — WHAT HAPPENED TO HIM
+         ======================================================================= -->
+    <section class="slide items-center justify-center px-6 py-10 sm:px-12 lg:px-20" data-title="Sumit Antil: The Turning Point" data-morph-group="sumit">
+      <div class="w-full max-w-6xl mx-auto flex flex-col justify-center">
+        <div class="mb-7 lg:mb-10">
+          <h2 class="ppt-float font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-navy leading-tight" style="--d: 0.06s;">
+            Sumit Antil: The Turning Point
+          </h2>
+        </div>
+
+        <div class="flex flex-col-reverse lg:flex-row items-center gap-8 lg:gap-14">
+          <div class="w-full lg:w-[48%] flex flex-col justify-center space-y-6 lg:space-y-8">
+            <div class="ppt-fly-left relative pl-5" style="--d: 0.22s;">
+              <span class="ppt-wipe-y absolute left-0 top-1 bottom-1 w-[3.5px] bg-navy rounded-full" style="--d: 0.28s;"></span>
+              <h3 class="font-verdana text-base sm:text-lg font-bold text-navy mb-1">A Wrestler's Dream</h3>
+              <p class="text-base sm:text-lg text-ink leading-relaxed">
+                Born in Sonipat, Haryana, Sumit trained tirelessly as a wrestler and aspired to join the Indian Army.
+              </p>
+            </div>
+
+            <div class="ppt-fly-left relative pl-5" style="--d: 0.42s;">
+              <span class="ppt-wipe-y absolute left-0 top-1 bottom-1 w-[3.5px] bg-gold rounded-full" style="--d: 0.48s;"></span>
+              <h3 class="font-verdana text-base sm:text-lg font-bold text-gold mb-1">January 2015 Tragedy</h3>
+              <p class="text-base sm:text-lg text-ink leading-relaxed">
+                While returning home from evening tuition, a speeding tractor-trolley struck his motorbike in a severe accident.
+              </p>
+            </div>
+
+            <div class="ppt-fly-left relative pl-5" style="--d: 0.62s;">
+              <span class="ppt-wipe-y absolute left-0 top-1 bottom-1 w-[3.5px] bg-ink rounded-full" style="--d: 0.68s;"></span>
+              <h3 class="font-verdana text-base sm:text-lg font-bold text-ink mb-1">Life-Altering Loss at 17</h3>
+              <p class="text-base sm:text-lg text-ink leading-relaxed">
+                Doctors had to amputate his left leg below the knee—abruptly ending his childhood dream of wrestling.
+              </p>
+            </div>
+          </div>
+
+          <div class="w-full lg:w-[52%] flex flex-col">
+            <div class="ppt-photo-reveal w-full h-64 sm:h-80 lg:h-[410px] bg-linen rounded-xl p-3 sm:p-4 flex items-center justify-center border border-rule overflow-hidden" style="--d: 0.16s;">
+              <img
+                src="https://www.paralympic.org/sites/default/files/styles/large_original/public/2021-08/GettyImages-1337227472_0.jpg?itok=FcQ5nGm1"
+                alt="Sumit Antil competing in para javelin throw at the Paralympics"
+                class="w-full h-full object-contain rounded-lg"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x600/EFE9DF/1B365D?text=Sumit+Antil';"
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SLIDE 6: SUMIT ANTIL — HOW HE REGAINED IT & PROVED HIMSELF
+         ======================================================================= -->
+    <section class="slide items-center justify-center px-6 py-9 sm:px-12 lg:px-20" data-title="Sumit Antil: Rise of a Champion" data-morph-group="sumit">
+      <div class="w-full max-w-6xl mx-auto flex flex-col justify-center">
+        <div class="mb-5 lg:mb-6">
+          <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-navy leading-tight">
+            Sumit Antil: Rise of a Champion
+          </h2>
+        </div>
+
+        <div class="flex flex-col lg:flex-row items-center gap-6 lg:gap-10 mb-6 lg:mb-7">
+          <div class="w-full lg:w-[55%] flex flex-col items-start">
+            <p class="ppt-zoom font-serif text-5xl sm:text-6xl lg:text-[5.5rem] font-bold text-navy leading-none tracking-tight" style="--d: 0.14s;">
+              <span class="count-num" data-target="70.59" data-start="0" data-decimals="2" data-suffix="m">70.59m</span>
+            </p>
+
+            <p class="ppt-float text-base sm:text-lg font-medium text-muted mt-2 mb-4" style="--d: 0.28s;">
+              Paris 2024 Paralympic Record &mdash; Men's F64 Javelin Throw
+            </p>
+
+            <blockquote class="ppt-fly-left w-full px-4 py-3 border-l-4 border-gold bg-linen/70 rounded-r-lg" style="--d: 0.40s;">
+              <p class="font-serif italic text-base sm:text-lg text-ink leading-relaxed">
+                &ldquo;When I lost my leg, people thought my sports career was over&mdash;I decided it was just beginning.&rdquo;
+              </p>
+            </blockquote>
+          </div>
+
+          <div class="w-full lg:w-[45%] flex flex-col">
+            <div class="ppt-photo-reveal w-full h-56 sm:h-64 lg:h-[268px] bg-linen rounded-xl p-3 flex items-center justify-center border border-rule overflow-hidden" style="--d: 0.20s;">
+              <img
+                src="https://commons.wikimedia.org/wiki/Special:FilePath/Sumit_Antil_2.jpg?width=900"
+                alt="Sumit Antil in action during javelin throw competition"
+                class="w-full h-full object-cover rounded-lg"
+                onerror="this.onerror=null;this.src='https://commons.wikimedia.org/wiki/Special:FilePath/Shri_Sumit_Antil_(cropped).jpg?width=700';"
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="relative pt-5 lg:pt-6">
+          <div class="ppt-wipe-x absolute top-0 left-0 right-0 h-px bg-rule" style="--d: 0.48s;"></div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-8">
+            <div class="ppt-float" style="--d: 0.54s;">
+              <h3 class="font-verdana text-base font-bold text-navy mb-1.5">Rebuilt With Prosthetics</h3>
+              <p class="text-base text-muted leading-relaxed">
+                Completed rehabilitation in Pune, adapted to a prosthetic leg, and transitioned his strength into para-javelin in 2017.
+              </p>
+            </div>
+
+            <div class="ppt-float" style="--d: 0.68s;">
+              <h3 class="font-verdana text-base font-bold text-gold mb-1.5">Back-to-Back Paralympic Gold</h3>
+              <p class="text-base text-muted leading-relaxed">
+                Repeatedly shattered world records to capture Gold at Tokyo 2020 and defend his Paralympic crown at Paris 2024.
+              </p>
+            </div>
+
+            <div class="ppt-float" style="--d: 0.82s;">
+              <h3 class="font-verdana text-base font-bold text-sage mb-1.5">National Sporting Icon</h3>
+              <p class="text-base text-muted leading-relaxed">
+                Multi-time world record holder honored with both the Padma Shri and the Major Dhyan Chand Khel Ratna Award.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SLIDE 7: SHEETAL DEVI — WHAT HAPPENED TO HER
+         ======================================================================= -->
+    <section class="slide items-center justify-center px-6 py-9 sm:px-12 lg:px-20" data-title="Sheetal Devi: A Rare Challenge" data-morph-group="sheetal">
+      <div class="w-full max-w-6xl mx-auto flex flex-col justify-center">
+        <div class="mb-6 lg:mb-8">
+          <h2 class="ppt-float font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-navy leading-tight" style="--d: 0.06s;">
+            Sheetal Devi: A Rare Challenge
+          </h2>
+          <p class="ppt-float text-base sm:text-lg text-muted mt-2.5 max-w-2xl" style="--d: 0.18s;">
+            Born without arms in a remote Himalayan village, Sheetal refused to let a rare congenital condition define her future.
+          </p>
+        </div>
+
+        <div class="flex flex-col lg:flex-row items-center gap-7 lg:gap-12">
+          <div class="w-full lg:w-[45%] flex flex-col">
+            <div class="ppt-photo-reveal w-full h-60 sm:h-72 lg:h-[385px] bg-linen rounded-xl p-3 sm:p-3.5 flex items-center justify-center border border-rule overflow-hidden" style="--d: 0.16s;">
+              <img
+                src="https://commons.wikimedia.org/wiki/Special:FilePath/Sheetal_Devi_(Para-archer).png?width=900"
+                alt="Indian para-archer Sheetal Devi"
+                class="w-full h-full object-cover rounded-lg"
+                onerror="this.onerror=null;this.src='https://commons.wikimedia.org/wiki/Special:FilePath/Para_Archery_at_the_2024_Summer_Paralympics_-_Mixed_Team_Compound_Open_Semifinal_match_India_vs_Iran_-_12.jpg?width=900';"
+              >
+            </div>
+          </div>
+
+          <div class="w-full lg:w-[55%] flex flex-col gap-4">
+            <div class="ppt-fly-right relative overflow-hidden bg-white rounded-xl p-5 lg:p-6 border border-rule flex items-start gap-4" style="--d: 0.28s;">
+              <div class="ppt-wipe-y absolute left-0 top-0 bottom-0 w-1.5 bg-navy" style="--d: 0.36s;"></div>
+              <div class="ppt-zoom w-10 h-10 rounded-lg bg-navy/10 text-navy flex items-center justify-center text-base shrink-0 mt-0.5" style="--d: 0.36s;">
+                <i class="fa-solid fa-mountain"></i>
+              </div>
+              <div class="flex-1">
+                <h3 class="font-serif text-xl font-bold text-navy mb-1">Kishtwar Roots</h3>
+                <p class="text-base text-muted leading-relaxed">
+                  Born in 2007 in Loidhar village, Kishtwar district of Jammu &amp; Kashmir, into a humble farming family.
+                </p>
+              </div>
+            </div>
+
+            <div class="ppt-fly-right relative overflow-hidden bg-white rounded-xl p-5 lg:p-6 border border-rule flex items-start gap-4" style="--d: 0.48s;">
+              <div class="ppt-wipe-y absolute left-0 top-0 bottom-0 w-1.5 bg-gold" style="--d: 0.56s;"></div>
+              <div class="ppt-zoom w-10 h-10 rounded-lg bg-gold/12 text-gold flex items-center justify-center text-base shrink-0 mt-0.5" style="--d: 0.56s;">
+                <i class="fa-solid fa-heart-pulse"></i>
+              </div>
+              <div class="flex-1">
+                <h3 class="font-serif text-xl font-bold text-navy mb-1">Rare Phocomelia</h3>
+                <p class="text-base text-muted leading-relaxed">
+                  Diagnosed at birth with phocomelia, a rare congenital condition resulting in being born completely without arms.
+                </p>
+              </div>
+            </div>
+
+            <div class="ppt-fly-right relative overflow-hidden bg-white rounded-xl p-5 lg:p-6 border border-rule flex items-start gap-4" style="--d: 0.68s;">
+              <div class="ppt-wipe-y absolute left-0 top-0 bottom-0 w-1.5 bg-sage" style="--d: 0.76s;"></div>
+              <div class="ppt-zoom w-10 h-10 rounded-lg bg-sage/10 text-sage flex items-center justify-center text-base shrink-0 mt-0.5" style="--d: 0.76s;">
+                <i class="fa-solid fa-bolt"></i>
+              </div>
+              <div class="flex-1">
+                <h3 class="font-serif text-xl font-bold text-navy mb-1">Fearless Agility</h3>
+                <p class="text-base text-muted leading-relaxed">
+                  Developed extraordinary balance and strength as a child—climbing trees and writing effortlessly with her feet.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SLIDE 8: SHEETAL DEVI — HOW SHE REGAINED IT & PROVED HERSELF
+         ======================================================================= -->
+    <section class="slide items-center justify-center px-6 py-9 sm:px-12 lg:px-20" data-title="Sheetal Devi: Hitting the Bullseye" data-morph-group="sheetal">
+      <div class="w-full max-w-6xl mx-auto flex flex-col justify-center">
+        <div class="mb-6 lg:mb-8">
+          <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-navy leading-tight">
+            Sheetal Devi: Hitting the Bullseye
+          </h2>
+        </div>
+
+        <div class="flex flex-col lg:flex-row items-center gap-8 lg:gap-12">
+          <div class="w-full lg:w-[46%] flex flex-col">
+            <div class="ppt-photo-reveal w-full h-64 sm:h-80 lg:h-[385px] bg-linen rounded-xl p-3 sm:p-3.5 flex items-center justify-center border border-rule overflow-hidden" style="--d: 0.14s;">
+              <img
+                src="https://images.forbesindia.com/blog/wp-content/uploads/2026/01/Sheetal-DeviParaArcherMK075-copy-2026-01-ee21cbb81250e666416ca5717b7fac45.jpg?im=Resize,width=600,aspect=fit,type=normal"
+                alt="Sheetal Devi aiming and shooting a compound archery bow with her feet"
+                class="w-full h-full object-contain rounded-lg"
+                onerror="this.onerror=null;this.src='https://commons.wikimedia.org/wiki/Special:FilePath/Para_Archery_at_the_2024_Summer_Paralympics_-_Mixed_Team_Compound_Open_Semifinal_match_India_vs_Iran_-_12.jpg?width=900';"
+              >
+            </div>
+          </div>
+
+          <div class="w-full lg:w-[54%] flex flex-col justify-center">
+            <blockquote class="ppt-fly-right w-full px-4 py-3 mb-6 border-l-4 border-gold bg-linen/70 rounded-r-lg" style="--d: 0.22s;">
+              <p class="font-serif italic text-base sm:text-lg text-ink leading-relaxed">
+                &ldquo;I never felt I lacked anything; my legs became my strength and my wings.&rdquo;
+              </p>
+            </blockquote>
+
+            <div class="space-y-4 lg:space-y-5">
+              <div class="ppt-fly-right flex items-start gap-3.5" style="--d: 0.36s;">
+                <span class="ppt-zoom w-3 h-3 rounded-full bg-navy mt-2 shrink-0" style="--d: 0.36s;"></span>
+                <p class="text-base sm:text-lg text-ink leading-relaxed">
+                  <strong class="text-navy">Mastery by Feet:</strong> Became the world's first armless female international archer shooting with her feet and shoulder.
+                </p>
+              </div>
+
+              <div class="ppt-fly-right flex items-start gap-3.5" style="--d: 0.52s;">
+                <span class="ppt-zoom w-3 h-3 rounded-full bg-gold mt-2 shrink-0" style="--d: 0.52s;"></span>
+                <p class="text-base sm:text-lg text-ink leading-relaxed">
+                  <strong class="text-gold">Asian Para Games Gold:</strong> Claimed two gold medals and a silver at the 2022 Asian Para Games in Hangzhou.
+                </p>
+              </div>
+
+              <div class="ppt-fly-right flex items-start gap-3.5" style="--d: 0.68s;">
+                <span class="ppt-zoom w-3 h-3 rounded-full bg-sage mt-2 shrink-0" style="--d: 0.68s;"></span>
+                <p class="text-base sm:text-lg text-ink leading-relaxed">
+                  <strong class="text-sage">Paris 2024 Bronze &amp; World No. 1:</strong> Won mixed compound bronze at Paris 2024 and rose to World Number One.
+                </p>
+              </div>
+
+              <div class="ppt-fly-right flex items-start gap-3.5" style="--d: 0.84s;">
+                <span class="ppt-zoom w-3 h-3 rounded-full bg-slateblue mt-2 shrink-0" style="--d: 0.84s;"></span>
+                <p class="text-base sm:text-lg text-ink leading-relaxed">
+                  <strong class="text-slateblue">Arjuna Awardee:</strong> Honored nationally in 2023 for extraordinary precision and courage.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SLIDE 9: MOTIVATION — WHAT CHAMPIONS TEACH US ALL
+         ======================================================================= -->
+    <section class="slide items-center justify-center px-6 py-10 sm:px-12 lg:px-20" data-title="What Champions Teach Us All">
+      <div class="w-full max-w-6xl mx-auto flex flex-col justify-center">
+        <div class="mb-8 lg:mb-11">
+          <h2 class="ppt-float font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-navy leading-tight" style="--d: 0.06s;">
+            What Champions Teach Us All
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-14 relative">
+          <!-- Center Vertical Divider -->
+          <div class="ppt-wipe-y hidden lg:block absolute left-1/2 top-1 bottom-1 w-px bg-rule -translate-x-1/2" style="--d: 0.24s;"></div>
+
+          <!-- Left Column: People With Disabilities -->
+          <div class="flex flex-col">
+            <p class="ppt-float font-verdana text-sm sm:text-base font-bold tracking-[0.1em] uppercase text-navy mb-2" style="--d: 0.16s;">
+              For People With Disabilities
+            </p>
+            <h3 class="ppt-float font-serif text-2xl sm:text-3xl font-bold text-ink leading-snug mb-6" style="--d: 0.26s;">
+              Your setback is never your final chapter
+            </h3>
+
+            <div class="space-y-6">
+              <div class="ppt-fly-left relative pl-5" style="--d: 0.38s;">
+                <span class="ppt-wipe-y absolute left-0 top-1 bottom-1 w-[3px] bg-navy rounded-full" style="--d: 0.44s;"></span>
+                <p class="text-base sm:text-lg text-muted leading-relaxed">
+                  <strong class="text-ink">Reclaim Your Identity:</strong> Paralympic athletes proved that they could regain their strength and prove themselves on the biggest global stages.
+                </p>
+              </div>
+
+              <div class="ppt-fly-left relative pl-5" style="--d: 0.54s;">
+                <span class="ppt-wipe-y absolute left-0 top-1 bottom-1 w-[3px] bg-navy rounded-full" style="--d: 0.60s;"></span>
+                <p class="text-base sm:text-lg text-muted leading-relaxed">
+                  <strong class="text-ink">Redefine Ability:</strong> Focus relentlessly on what remains possible rather than what was lost.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: People Without Disabilities -->
+          <div class="flex flex-col pt-6 lg:pt-0 border-t lg:border-t-0 border-rule">
+            <p class="ppt-float font-verdana text-sm sm:text-base font-bold tracking-[0.1em] uppercase text-gold mb-2" style="--d: 0.22s;">
+              For People Without Disabilities
+            </p>
+            <h3 class="ppt-float font-serif text-2xl sm:text-3xl font-bold text-ink leading-snug mb-6" style="--d: 0.32s;">
+              Leave excuses behind and pursue greatness
+            </h3>
+
+            <div class="space-y-6">
+              <div class="ppt-fly-right relative pl-5" style="--d: 0.44s;">
+                <span class="ppt-wipe-y absolute left-0 top-1 bottom-1 w-[3px] bg-gold rounded-full" style="--d: 0.50s;"></span>
+                <p class="text-base sm:text-lg text-muted leading-relaxed">
+                  <strong class="text-ink">Match Their Discipline:</strong> If para-champions conquered world arenas against steep odds, we too must push past every daily excuse.
+                </p>
+              </div>
+
+              <div class="ppt-fly-right relative pl-5" style="--d: 0.60s;">
+                <span class="ppt-wipe-y absolute left-0 top-1 bottom-1 w-[3px] bg-gold rounded-full" style="--d: 0.66s;"></span>
+                <p class="text-base sm:text-lg text-muted leading-relaxed">
+                  <strong class="text-ink">Respect &amp; Celebrate:</strong> See skill, grit, and determination first—never limitation.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SLIDE 10: CONCLUSION & PRESENTER CREDITS
+         ======================================================================= -->
+    <section class="slide items-center justify-center px-6 py-10 sm:px-12 lg:px-20 text-center" data-title="Conclusion">
+      <div class="w-full max-w-4xl mx-auto flex flex-col items-center">
+        <h1 class="ppt-float font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-navy leading-tight mb-5" style="--d: 0.08s;">
+          Beyond Every Limit
+        </h1>
+
+        <p class="ppt-float text-base sm:text-lg lg:text-xl text-muted leading-relaxed mb-11 max-w-2xl" style="--d: 0.22s;">
+          The Paralympics teach us that courage outlasts adversity—inspiring every person, with or without a disability, to rise, persevere, and prove themselves.
+        </p>
+
+        <p class="ppt-float font-verdana text-sm font-bold tracking-[0.16em] uppercase text-gold mb-5" style="--d: 0.34s;">
+          Presented By
+        </p>
+
+        <div class="flex flex-wrap items-baseline justify-center gap-x-5 sm:gap-x-8 gap-y-4 mb-12">
+          <span class="ppt-float presenter-name font-serif text-3xl sm:text-4xl lg:text-[2.95rem] font-bold text-navy tracking-tight" style="--d: 0.42s;">
+            <span class="ppt-wipe-x presenter-highlight-bg" style="--d: 0.56s;"></span>
+            Sai Krishna
+            <span class="ppt-wipe-x presenter-underline" style="--d: 0.60s;"></span>
+          </span>
+
+          <span class="ppt-zoom text-gold font-serif text-2xl sm:text-3xl select-none" style="--d: 0.58s;">&middot;</span>
+
+          <span class="ppt-float presenter-name font-serif text-3xl sm:text-4xl lg:text-[2.95rem] font-bold text-navy tracking-tight" style="--d: 0.62s;">
+            <span class="ppt-wipe-x presenter-highlight-bg" style="--d: 0.76s;"></span>
+            Venkata Yashwanth
+            <span class="ppt-wipe-x presenter-underline" style="--d: 0.80s;"></span>
+          </span>
+
+          <span class="ppt-zoom text-gold font-serif text-2xl sm:text-3xl select-none" style="--d: 0.78s;">&middot;</span>
+
+          <span class="ppt-float presenter-name font-serif text-3xl sm:text-4xl lg:text-[2.95rem] font-bold text-navy tracking-tight" style="--d: 0.82s;">
+            <span class="ppt-wipe-x presenter-highlight-bg" style="--d: 0.96s;"></span>
+            N.Akshith
+            <span class="ppt-wipe-x presenter-underline" style="--d: 1.00s;"></span>
+          </span>
+        </div>
+
+        <p class="ppt-zoom font-serif italic text-2xl sm:text-3xl font-semibold text-ink/90 tracking-wide" style="--d: 1.12s;">
+          Thank You
+        </p>
+      </div>
+    </section>
+
+  </main>
+  <!-- =========================================================================
+       DISCREET CORNER CONTROLS
+       ========================================================================= -->
+  <nav id="corner-controls" class="discreet-controls font-verdana fixed bottom-4 right-4 z-40 flex items-center gap-1 bg-white/90 backdrop-blur-md border border-rule rounded-full px-2.5 py-1.5 shadow-sm" aria-label="Slide Navigation">
+    <button id="btn-prev" type="button" title="Previous Slide" class="w-8 h-8 rounded-full hover:bg-linen disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center text-navy transition">
+      <i class="fa-solid fa-chevron-left text-xs"></i>
+    </button>
+
+    <button id="btn-overview" type="button" title="Jump to Slide" class="px-2.5 h-8 rounded-full hover:bg-linen text-xs font-semibold text-navy transition">
+      <span id="slide-counter">1 / 10</span>
+    </button>
+
+    <button id="btn-next" type="button" title="Next Slide" class="w-8 h-8 rounded-full hover:bg-linen disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center text-navy transition">
+      <i class="fa-solid fa-chevron-right text-xs"></i>
+    </button>
+
+    <span class="w-px h-4 bg-rule mx-0.5"></span>
+
+    <button id="btn-replay" type="button" title="Replay Animation (Double-Click or R)" class="w-8 h-8 rounded-full hover:bg-linen flex items-center justify-center text-gold transition">
+      <i class="fa-solid fa-rotate-right text-xs"></i>
+    </button>
+
+    <button id="btn-fullscreen" type="button" title="Toggle Fullscreen (F)" class="w-8 h-8 rounded-full hover:bg-linen flex items-center justify-center text-muted hover:text-navy transition">
+      <i id="fs-icon" class="fa-solid fa-expand text-xs"></i>
+    </button>
+  </nav>
+
+  <!-- =========================================================================
+       QUICK SLIDE JUMP OVERLAY
+       ========================================================================= -->
+  <div id="overview-modal" class="fixed inset-0 z-50 bg-navy/25 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="w-full max-w-2xl bg-paper border border-rule rounded-2xl p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4 pb-3 border-b border-rule">
+        <h3 class="font-serif text-xl font-bold text-navy">Jump to Slide</h3>
+        <button id="btn-close-overview" type="button" class="p-2 rounded-lg text-muted hover:text-navy hover:bg-linen transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div id="overview-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[65vh] overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       SUBTLE TOAST NOTIFICATION
+       ========================================================================= -->
+  <div id="toast" class="font-verdana fixed bottom-16 right-4 z-50 px-3.5 py-2 rounded-xl bg-navy text-paper text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-300 translate-y-2">
+  </div>
+
+  <!-- =========================================================================
+       POWERPOINT PRESENTATION ENGINE
+       ========================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      const stage = document.getElementById('presentation-stage');
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const totalSlides = slides.length;
+
+      const slideCounter = document.getElementById('slide-counter');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const btnReplay = document.getElementById('btn-replay');
+      const btnOverview = document.getElementById('btn-overview');
+      const btnCloseOverview = document.getElementById('btn-close-overview');
+      const overviewModal = document.getElementById('overview-modal');
+      const overviewGrid = document.getElementById('overview-grid');
+      const btnFullscreen = document.getElementById('btn-fullscreen');
+      const fsIcon = document.getElementById('fs-icon');
+      const toast = document.getElementById('toast');
+
+      let currentIndex = 0;
+      let transitionTimer = null;
+      let toastTimer = null;
+      let activeCounterFrames = [];
+
+      function showToast(message) {
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 1800);
+      }
+
+      function cancelActiveCounters() {
+        activeCounterFrames.forEach((id) => cancelAnimationFrame(id));
+        activeCounterFrames = [];
+      }
+
+      function animateCounter(el) {
+        const startVal = parseFloat(el.dataset.start || '0');
+        const targetVal = parseFloat(el.dataset.target || '0');
+        const decimals = parseInt(el.dataset.decimals || '0', 10);
+        const suffix = el.dataset.suffix || '';
+        const duration = 1200;
+        const startTime = performance.now();
+
+        function step(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+          const current = startVal + (targetVal - startVal) * eased;
+
+          el.textContent = (decimals > 0 ? current.toFixed(decimals) : Math.round(current)) + suffix;
+
+          if (progress < 1) {
+            const frameId = requestAnimationFrame(step);
+            activeCounterFrames.push(frameId);
+          } else {
+            el.textContent = (decimals > 0 ? targetVal.toFixed(decimals) : Math.round(targetVal)) + suffix;
+          }
+        }
+
+        const initialFrame = requestAnimationFrame(step);
+        activeCounterFrames.push(initialFrame);
+      }
+
+      function runSlideCounters(slideEl) {
+        cancelActiveCounters();
+        if (!slideEl) return;
+        slideEl.querySelectorAll('.count-num').forEach((el) => animateCounter(el));
+      }
+
+      function updateUI() {
+        if (slideCounter) slideCounter.textContent = `${currentIndex + 1} / ${totalSlides}`;
+        if (btnPrev) btnPrev.disabled = currentIndex === 0;
+        if (btnNext) btnNext.disabled = currentIndex === totalSlides - 1;
+        updateOverviewHighlight();
+      }
+
+      function activateSlide(index) {
+        slides.forEach((s, idx) => {
+          s.classList.remove('is-active', 'enter-next', 'leave-next', 'enter-prev', 'leave-prev', 'morph-enter', 'morph-leave', 'is-leaving');
+          if (idx === index) {
+            void s.offsetWidth;
+            s.classList.add('is-active');
+          }
+        });
+        runSlideCounters(slides[index]);
+      }
+
+      function goToSlide(targetIndex, direction) {
+        if (targetIndex < 0 || targetIndex >= totalSlides) {
+          if (targetIndex >= totalSlides) {
+            showToast('End of presentation — double-tap to replay');
+          }
+          return;
+        }
+        if (targetIndex === currentIndex) return;
+
+        clearTimeout(transitionTimer);
+
+        const dir = direction || (targetIndex > currentIndex ? 'next' : 'prev');
+        const oldSlide = slides[currentIndex];
+        const newSlide = slides[targetIndex];
+        const isMorphPair = oldSlide.dataset.morphGroup && oldSlide.dataset.morphGroup === newSlide.dataset.morphGroup;
+
+        slides.forEach((s) => {
+          s.classList.remove('enter-next', 'leave-next', 'enter-prev', 'leave-prev', 'morph-enter', 'morph-leave', 'is-leaving');
+          if (s !== oldSlide && s !== newSlide) {
+            s.classList.remove('is-active');
+          }
+        });
+
+        oldSlide.classList.remove('is-active');
+        newSlide.scrollTop = 0;
+
+        if (isMorphPair) {
+          oldSlide.classList.add('is-leaving', 'morph-leave');
+          newSlide.classList.add('is-active', 'morph-enter');
+        } else {
+          oldSlide.classList.add('is-leaving', dir === 'next' ? 'leave-next' : 'leave-prev');
+          newSlide.classList.add('is-active', dir === 'next' ? 'enter-next' : 'enter-prev');
+        }
+
+        currentIndex = targetIndex;
+        updateUI();
+        runSlideCounters(newSlide);
+
+        transitionTimer = setTimeout(() => {
+          oldSlide.classList.remove('is-leaving', 'leave-next', 'leave-prev', 'morph-leave');
+          newSlide.classList.remove('enter-next', 'enter-prev', 'morph-enter');
+        }, 650);
+      }
+
+      function replayCurrentSlide() {
+        clearTimeout(transitionTimer);
+        activateSlide(currentIndex);
+        showToast('Replaying slide');
+      }
+
+      function buildOverview() {
+        if (!overviewGrid) return;
+        overviewGrid.innerHTML = '';
+        slides.forEach((slide, idx) => {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'overview-item w-full text-left px-4 py-3 rounded-xl border border-rule bg-white hover:bg-linen/70 transition flex items-center gap-3';
+          item.innerHTML = `
+            <span class="w-7 h-7 rounded-lg bg-navy/10 text-navy font-bold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+            <span class="text-sm font-medium text-ink truncate">${slide.dataset.title || 'Slide ' + (idx + 1)}</span>
+          `;
+          item.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeOverview();
+            goToSlide(idx, idx > currentIndex ? 'next' : 'prev');
+          });
+          overviewGrid.appendChild(item);
+        });
+        updateOverviewHighlight();
+      }
+
+      function updateOverviewHighlight() {
+        if (!overviewGrid) return;
+        const items = overviewGrid.querySelectorAll('.overview-item');
+        items.forEach((item, idx) => {
+          if (idx === currentIndex) {
+            item.classList.add('ring-2', 'ring-gold', 'bg-linen/70');
+          } else {
+            item.classList.remove('ring-2', 'ring-gold', 'bg-linen/70');
+          }
+        });
+      }
+
+      function openOverview() {
+        if (!overviewModal) return;
+        overviewModal.classList.remove('hidden');
+        overviewModal.classList.add('flex');
+      }
+
+      function closeOverview() {
+        if (!overviewModal) return;
+        overviewModal.classList.add('hidden');
+        overviewModal.classList.remove('flex');
+      }
+
+      function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            const promise = document.documentElement.requestFullscreen();
+            if (promise && typeof promise.catch === 'function') {
+              promise.catch(() => showToast('Fullscreen unavailable in this preview'));
+            }
+          } else {
+            const promise = document.exitFullscreen();
+            if (promise && typeof promise.catch === 'function') {
+              promise.catch(() => {});
+            }
+          }
+        } catch (err) {
+          showToast('Fullscreen unavailable in this preview');
+        }
+      }
+
+      document.addEventListener('fullscreenchange', () => {
+        if (!fsIcon) return;
+        fsIcon.className = document.fullscreenElement
+          ? 'fa-solid fa-compress text-xs'
+          : 'fa-solid fa-expand text-xs';
+      });
+
+      // Single click / tap -> Advance immediately to next slide
+      // Double click / tap -> Replay current slide animation
+      let clickTimer = null;
+      let justSwiped = false;
+
+      if (stage) {
+        stage.addEventListener('click', (e) => {
+          if (justSwiped || e.target.closest('button, a, nav')) return;
+
+          if (clickTimer !== null) {
+            clearTimeout(clickTimer);
+            clickTimer = null;
+            replayCurrentSlide();
+          } else {
+            clickTimer = setTimeout(() => {
+              clickTimer = null;
+              goToSlide(currentIndex + 1, 'next');
+            }, 230);
+          }
+        });
+
+        // Touch Swipe Support
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        stage.addEventListener('touchstart', (e) => {
+          if (!e.changedTouches || !e.changedTouches.length) return;
+          touchStartX = e.changedTouches[0].screenX;
+          touchStartY = e.changedTouches[0].screenY;
+          justSwiped = false;
+        }, { passive: true });
+
+        stage.addEventListener('touchend', (e) => {
+          if (!e.changedTouches || !e.changedTouches.length) return;
+          const dx = e.changedTouches[0].screenX - touchStartX;
+          const dy = e.changedTouches[0].screenY - touchStartY;
+          if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            justSwiped = true;
+            clearTimeout(clickTimer);
+            clickTimer = null;
+            if (dx < 0) {
+              goToSlide(currentIndex + 1, 'next');
+            } else {
+              goToSlide(currentIndex - 1, 'prev');
+            }
+            setTimeout(() => { justSwiped = false; }, 350);
+          }
+        }, { passive: true });
+      }
+
+      if (btnPrev) {
+        btnPrev.addEventListener('click', (e) => {
+          e.stopPropagation();
+          goToSlide(currentIndex - 1, 'prev');
+        });
+      }
+
+      if (btnNext) {
+        btnNext.addEventListener('click', (e) => {
+          e.stopPropagation();
+          goToSlide(currentIndex + 1, 'next');
+        });
+      }
+
+      if (btnReplay) {
+        btnReplay.addEventListener('click', (e) => {
+          e.stopPropagation();
+          replayCurrentSlide();
+        });
+      }
+
+      if (btnOverview) {
+        btnOverview.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openOverview();
+        });
+      }
+
+      if (btnCloseOverview) {
+        btnCloseOverview.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeOverview();
+        });
+      }
+
+      if (overviewModal) {
+        overviewModal.addEventListener('click', (e) => {
+          if (e.target === overviewModal) closeOverview();
+        });
+      }
+
+      if (btnFullscreen) {
+        btnFullscreen.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleFullscreen();
+        });
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (overviewModal && !overviewModal.classList.contains('hidden')) {
+          if (e.key === 'Escape') closeOverview();
+          return;
+        }
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+          e.preventDefault();
+          goToSlide(currentIndex + 1, 'next');
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goToSlide(currentIndex - 1, 'prev');
+        } else if (e.key === 'r' || e.key === 'R') {
+          replayCurrentSlide();
+        } else if (e.key === 'f' || e.key === 'F') {
+          toggleFullscreen();
+        } else if (e.key === 'Home') {
+          goToSlide(0, 'prev');
+        } else if (e.key === 'End') {
+          goToSlide(totalSlides - 1, 'next');
+        }
+      });
+
+      buildOverview();
+      updateUI();
+
+      // Trigger Slide 1 entrance animation cleanly after initial paint
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          activateSlide(0);
+        }, 200);
+      });
+    })();
+  </script>
+</body>
+</html>
